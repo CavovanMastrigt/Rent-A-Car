@@ -14,7 +14,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
     // auto vrij in de periode en klant actief.
     public class NewReservationControl : UserControl
     {
-        private static readonly Color AccentColor = Color.FromArgb(79, 70, 229);
+        private static readonly Color AccentColor = Color.FromArgb(37, 99, 235);
         private static readonly Color HeaderColor = Color.FromArgb(243, 244, 246);
         private static readonly Color TextColor = Color.FromArgb(31, 41, 55);
         private static readonly Color MutedColor = Color.FromArgb(107, 114, 128);
@@ -85,71 +85,87 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             // Zorg ervoor dat oude instellingen worden verwijderd
             this.DoubleBuffered = true;
 
-            BackColor = Color.White;
+            BackColor = Color.FromArgb(243, 244, 246);
+            Dock = DockStyle.Fill;
             Font = new Font("Segoe UI", 9.75F);
 
-            var form = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
-            Controls.Add(form);
+            var form = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.White };
+
+            var header = new Label { Text = "Nieuwe reservering", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 18F, FontStyle.Bold), ForeColor = TextColor };
+
+            var formCard = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(1) };
+            formCard.Paint += (s, e) => { using (var pen = new Pen(Color.FromArgb(229, 231, 235))) e.Graphics.DrawRectangle(pen, 0, 0, formCard.Width - 1, formCard.Height - 1); };
+            formCard.Controls.Add(form);
+
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 40f));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            layout.Controls.Add(header, 0, 0);
+            layout.Controls.Add(formCard, 0, 1);
+
+            var root = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 10, 16, 12) };
+            root.Controls.Add(layout);
+            Controls.Add(root);
 
             // 1. Klant
-            form.Controls.Add(makeHeading("1. Klant", 24, 16));
-            txtSearch = new TextBox { Location = new Point(24, 46), Size = new Size(296, 27) };
-            Button btnSearch = makeButton("Zoeken", 328, 44, 94);
+            form.Controls.Add(makeHeading("1. Klant", 24, 8));
+            txtSearch = new TextBox { Location = new Point(24, 32), Size = new Size(296, 27) };
+            Button btnSearch = makeButton("Zoeken", 328, 30, 94);
             cmbCustomer = new ComboBox
             {
-                Location = new Point(24, 84),
+                Location = new Point(24, 64),
                 Size = new Size(398, 27),
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
-            lblCustomerInfo = makeLabel(24, 114, 398, 22, MutedColor);
+            lblCustomerInfo = makeLabel(24, 94, 398, 18, MutedColor);
             form.Controls.Add(txtSearch);
             form.Controls.Add(btnSearch);
             form.Controls.Add(cmbCustomer);
             form.Controls.Add(lblCustomerInfo);
 
             // 2. Periode
-            form.Controls.Add(makeHeading("2. Periode", 24, 150));
-            form.Controls.Add(makeCaption("Ophalen", 24, 182));
-            dtpStart = makePicker(24, 204);
+            form.Controls.Add(makeHeading("2. Periode", 24, 118));
+            form.Controls.Add(makeCaption("Ophalen", 24, 142));
+            dtpStart = makePicker(24, 162);
             form.Controls.Add(dtpStart);
-            form.Controls.Add(makeCaption("Terugbrengen", 24, 240));
-            dtpEnd = makePicker(24, 262);
+            form.Controls.Add(makeCaption("Terugbrengen", 24, 192));
+            dtpEnd = makePicker(24, 212);
             form.Controls.Add(dtpEnd);
-            lblPeriodInfo = makeLabel(24, 296, 398, 40, MutedColor);
+            lblPeriodInfo = makeLabel(24, 242, 398, 28, MutedColor);
             form.Controls.Add(lblPeriodInfo);
 
             dtpStart.Value = defaultStart();
             dtpEnd.Value = defaultStart().AddDays(1);
 
             // 3. Auto
-            form.Controls.Add(makeHeading("3. Auto", 24, 344));
+            form.Controls.Add(makeHeading("3. Auto", 24, 276));
             cmbCar = new ComboBox
             {
-                Location = new Point(24, 374),
+                Location = new Point(24, 302),
                 Size = new Size(398, 27),
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
-            lblCarInfo = makeLabel(24, 404, 398, 22, MutedColor);
+            lblCarInfo = makeLabel(24, 332, 398, 18, MutedColor);
             form.Controls.Add(cmbCar);
             form.Controls.Add(lblCarInfo);
 
             // 4. Extra's
-            form.Controls.Add(makeHeading("4. Extra's", 24, 440));
+            form.Controls.Add(makeHeading("4. Extra's", 24, 356));
             clbExtras = new CheckedListBox
             {
-                Location = new Point(24, 470),
-                Size = new Size(398, 84),
+                Location = new Point(24, 380),
+                Size = new Size(398, 70),
                 CheckOnClick = true,
                 BorderStyle = BorderStyle.FixedSingle
             };
             form.Controls.Add(clbExtras);
 
             // 5. Opmerking
-            form.Controls.Add(makeHeading("5. Opmerking (optioneel)", 24, 566));
+            form.Controls.Add(makeHeading("5. Opmerking (optioneel)", 24, 472));
             txtNotes = new TextBox
             {
-                Location = new Point(24, 596),
-                Size = new Size(398, 56),
+                Location = new Point(24, 496),
+                Size = new Size(398, 44),
                 Multiline = true,
                 MaxLength = 255
             };
@@ -158,35 +174,36 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             // Samenvatting rechts
             var card = new Panel
             {
-                Location = new Point(470, 16),
-                Size = new Size(420, 500),
+                Location = new Point(470, 8),
+                Size = new Size(420, 470),
                 BackColor = Color.FromArgb(249, 250, 251)
             };
             card.Controls.Add(makeHeading("Samenvatting", 20, 16));
             lblSummary = new Label
             {
-                Location = new Point(20, 52),
-                Size = new Size(380, 250),
+                Location = new Point(20, 48),
+                Size = new Size(380, 230),
                 ForeColor = TextColor
             };
             lblTotal = new Label
             {
-                Location = new Point(20, 310),
+                Location = new Point(20, 286),
                 Size = new Size(380, 36),
                 Font = new Font("Segoe UI", 15F, FontStyle.Bold),
                 ForeColor = AccentColor
             };
             lblMessage = new Label
             {
-                Location = new Point(20, 356),
-                Size = new Size(380, 60),
+                Location = new Point(20, 330),
+                Size = new Size(380, 50),
                 ForeColor = ErrorColor
             };
-            btnSave = makeButton("Reservering opslaan", 20, 432, 380);
+            btnSave = makeButton("Reservering opslaan", 20, 402, 380);
             btnSave.Height = 44;
             btnSave.BackColor = AccentColor;
             btnSave.ForeColor = Color.White;
             btnSave.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
+            btnSave.FlatAppearance.BorderSize = 0;
             card.Controls.Add(lblSummary);
             card.Controls.Add(lblTotal);
             card.Controls.Add(lblMessage);
@@ -308,10 +325,12 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 Size = new Size(width, 30),
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
-                BackColor = HeaderColor,
-                ForeColor = TextColor
+                BackColor = Color.White,
+                ForeColor = TextColor,
+                Font = new Font("Segoe UI", 9.5F)
             };
-            button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
+            button.FlatAppearance.BorderSize = 1;
             return button;
         }
 

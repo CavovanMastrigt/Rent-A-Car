@@ -13,7 +13,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
     // Beide kunnen alleen binnen de openingstijden.
     public class PickupReturnControl : UserControl
     {
-        private static readonly Color AccentColor = Color.FromArgb(79, 70, 229);
+        private static readonly Color AccentColor = Color.FromArgb(37, 99, 235);
         private static readonly Color HeaderColor = Color.FromArgb(243, 244, 246);
         private static readonly Color TextColor = Color.FromArgb(31, 41, 55);
         private static readonly Color MutedColor = Color.FromArgb(107, 114, 128);
@@ -33,39 +33,50 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
 
         public PickupReturnControl()
         {
-            BackColor = Color.White;
+            BackColor = Color.FromArgb(243, 244, 246);
+            Dock = DockStyle.Fill;
             Font = new Font("Segoe UI", 9.75F);
 
-            var layout = new TableLayoutPanel
+            var cols = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 2,
                 RowCount = 1
             };
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
-            layout.Controls.Add(createSection("Op te halen", "Registreer ophalen",
+            cols.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            cols.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            cols.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            cols.Controls.Add(createSection("Op te halen", "Registreer ophalen",
                 out grdPickups, out btnPickup, out lblPickupInfo), 0, 0);
-            layout.Controls.Add(createSection("Verhuurd, terug te brengen", "Registreer terugbrengen",
+            cols.Controls.Add(createSection("Verhuurd, terug te brengen", "Registreer terugbrengen",
                 out grdReturns, out btnReturn, out lblReturnInfo), 1, 0);
 
             // Bovenbalk met de knop om te vernieuwen.
-            var top = new Panel { Dock = DockStyle.Top, Height = 56, BackColor = Color.White };
-            Button btnRefresh = makeButton("Vernieuwen", 16, 12, 110);
+            var top = new Panel { Dock = DockStyle.Fill };
+            Button btnRefresh = makeButton("Vernieuwen", 0, 12, 110);
             var lblHint = new Label
             {
                 AutoSize = true,
-                Location = new Point(140, 19),
+                Location = new Point(124, 19),
                 ForeColor = MutedColor,
                 Text = "Alleen reserveringen van vandaag of eerder staan links. Rode rijen zijn te laat."
             };
             top.Controls.Add(btnRefresh);
             top.Controls.Add(lblHint);
 
-            Controls.Add(layout);
-            Controls.Add(top);
+            var header = new Label { Text = "Ophalen / terugbrengen", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 18F, FontStyle.Bold), ForeColor = TextColor };
+
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46f));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52f));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            layout.Controls.Add(header, 0, 0);
+            layout.Controls.Add(top, 0, 1);
+            layout.Controls.Add(cols, 0, 2);
+
+            var root = new Panel { Dock = DockStyle.Fill, Padding = new Padding(24) };
+            root.Controls.Add(layout);
+            Controls.Add(root);
 
             btnRefresh.Click += (s, e) => loadData();
             btnPickup.Click += (s, e) => registerPickup();
@@ -106,10 +117,12 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 Size = new Size(width, 32),
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
-                BackColor = HeaderColor,
-                ForeColor = TextColor
+                BackColor = Color.White,
+                ForeColor = TextColor,
+                Font = new Font("Segoe UI", 9.5F)
             };
-            button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
+            button.FlatAppearance.BorderSize = 1;
             return button;
         }
 
@@ -117,7 +130,8 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
         private Panel createSection(string title, string buttonText,
             out DataGridView grid, out Button button, out Label info)
         {
-            var panel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 0, 16, 16) };
+            var panel = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(16, 8, 16, 16), Margin = new Padding(4, 0, 4, 0) };
+            panel.Paint += (s, e) => { using (var pen = new Pen(Color.FromArgb(229, 231, 235))) e.Graphics.DrawRectangle(pen, 0, 0, panel.Width - 1, panel.Height - 1); };
 
             grid = new DataGridView
             {
@@ -135,20 +149,25 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 EnableHeadersVisualStyles = false,
                 RowTemplate = { Height = 32 }
             };
-            grid.ColumnHeadersDefaultCellStyle.BackColor = HeaderColor;
-            grid.ColumnHeadersDefaultCellStyle.ForeColor = TextColor;
-            grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = HeaderColor;
-            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = TextColor;
-            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+            grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(75, 85, 99);
+            grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(249, 250, 251);
+            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(75, 85, 99);
+            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             grid.ColumnHeadersHeight = 36;
             grid.DefaultCellStyle.ForeColor = TextColor;
-            grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(224, 231, 255);
+            grid.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+            grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
             grid.DefaultCellStyle.SelectionForeColor = TextColor;
+            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(250, 250, 251);
 
             var bottom = new Panel { Dock = DockStyle.Bottom, Height = 56 };
             button = makeButton(buttonText, 0, 12, 200);
             button.BackColor = AccentColor;
             button.ForeColor = Color.White;
+            button.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            button.FlatAppearance.BorderSize = 0;
             info = new Label
             {
                 Location = new Point(212, 8),

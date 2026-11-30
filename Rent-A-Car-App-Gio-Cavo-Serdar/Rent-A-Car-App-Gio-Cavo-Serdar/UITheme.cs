@@ -14,10 +14,10 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
 
         // Kleuren
         public static readonly Color Primary =
-            Color.FromArgb(79, 70, 229);
+            Color.FromArgb(37, 99, 235);
 
         public static readonly Color PrimaryHover =
-            Color.FromArgb(67, 56, 202);
+            Color.FromArgb(29, 78, 216);
 
         public static readonly Color Text =
             Color.FromArgb(31, 41, 55);
@@ -35,7 +35,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             Color.FromArgb(249, 250, 251);
 
         public static readonly Color Selection =
-            Color.FromArgb(224, 231, 255);
+            Color.FromArgb(219, 234, 254);
 
         // Lettertypes
         public static readonly Font Heading =
