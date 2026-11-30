@@ -598,7 +598,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 string insertSql =
                     "INSERT INTO rental " +
                     "(UserID, CarID, Price_Per_Day, Date_Started, Date_Planned_Ending, " +
-                    "Date_Ended, notes, Rental_Status) VALUES (" +
+                    "Date_Ended, notes, Status) VALUES (" +
                     DBHelper.loggedinuserid + ", " +
                     selectedCar.Id + ", " +
                     selectedCar.DailyPrice.ToString(CultureInfo.InvariantCulture) + ", " +
@@ -829,7 +829,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
 
                 if (rentalId.HasValue)
                 {
-                    cancelReservation(rentalId.Value);
+                    //cancelReservation(rentalId.Value);
                 }
             };
 
