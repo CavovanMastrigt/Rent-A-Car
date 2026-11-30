@@ -134,5 +134,26 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             var type = Type.GetType("MySqlConnector.MySqlConnection, MySqlConnector", throwOnError: true);
             return (DbConnection)Activator.CreateInstance(type, ConnectionString);
         }
+
+        private bool isWithinOpeningHours(DateTime dateTime)
+        {
+            string weekday = dateTime.DayOfWeek.ToString();
+
+            DataTable table = DBHelper.getdataTable(
+                "SELECT Time_Open, Time_Closed " +
+                "FROM openingtimes " +
+                "WHERE Weekday = " + AuthHelper.sql(weekday));
+
+            if (table.Rows.Count == 0)
+            {
+                return false;
+            }
+
+            TimeSpan openTime = TimeSpan.Parse(table.Rows[0]["Time_Open"].ToString());
+            TimeSpan closeTime = TimeSpan.Parse(table.Rows[0]["Time_Closed"].ToString());
+
+            return dateTime.TimeOfDay >= openTime &&
+                   dateTime.TimeOfDay <= closeTime;
+        }
     }
 }

@@ -561,13 +561,23 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 return;
             }
 
-            if (!isWithinOpeningHours(start) || !isWithinOpeningHours(end))
+            OpeningHours.Load();
+
+            string openingHoursError = OpeningHours.Check(start, "Ophalen");
+
+            if (openingHoursError == null)
+            {
+                openingHoursError = OpeningHours.Check(end, "Terugbrengen");
+            }
+
+            if (openingHoursError != null)
             {
                 MessageBox.Show(
-                    "Het ophaal- en terugbrengmoment moeten binnen de openingstijden vallen.",
+                    openingHoursError,
                     "Ongeldige tijd",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
+
                 return;
             }
 
@@ -654,26 +664,6 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             return Convert.ToInt32(result) == 0;
         }
 
-        private bool isWithinOpeningHours(DateTime dateTime)
-        {
-            string weekday = dateTime.DayOfWeek.ToString();
-
-            DataTable table = DBHelper.getdataTable(
-                "SELECT Time_Open, Time_Closed " +
-                "FROM openingtimes " +
-                "WHERE Weekday = " + AuthHelper.sql(weekday));
-
-            if (table.Rows.Count == 0)
-            {
-                return false;
-            }
-
-            TimeSpan openTime = TimeSpan.Parse(table.Rows[0]["Time_Open"].ToString());
-            TimeSpan closeTime = TimeSpan.Parse(table.Rows[0]["Time_Closed"].ToString());
-
-            return dateTime.TimeOfDay >= openTime &&
-                   dateTime.TimeOfDay <= closeTime;
-        }
 
         private decimal calculateTotalPrice(DateTime start, DateTime end)
         {
