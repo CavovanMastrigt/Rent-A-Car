@@ -120,6 +120,9 @@
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="PdfInvoice.cs" />
+    <Compile Include="LandingPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="InvoicesPage.cs">
       <SubType>UserControl</SubType>
     </Compile>
