@@ -29,6 +29,11 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             if (DBHelper.loggedinuserid == 0)
             {
                 Text = "Rent A Car";
+
+                var landing = new LandingPage { Dock = DockStyle.Fill };
+                landing.LoginRequested += (s, e) => doLogin();
+                landing.RegisterRequested += (s, e) => doRegister();
+                pnlContent.Controls.Add(landing);
                 return;
             }
             UserControl page;
@@ -49,6 +54,31 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
 
             page.Dock = DockStyle.Fill;
             pnlContent.Controls.Add(page);
+        }
+
+        // Opent het inlogscherm; bij succes de top bar en pagina verversen.
+        private void doLogin()
+        {
+            using (var loginForm = new LoginForm())
+            {
+                if (PopupForm.show(this, loginForm) == DialogResult.OK)
+                {
+                    topBar.loadUser();
+                    showPage();
+                }
+            }
+        }
+
+        // Opent het registratiescherm en stuurt daarna door naar inloggen.
+        private void doRegister()
+        {
+            using (var registerForm = new RegisterForm())
+            {
+                if (PopupForm.show(this, registerForm) == DialogResult.OK)
+                {
+                    doLogin();
+                }
+            }
         }
     }
 }

@@ -67,6 +67,26 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             return null;
         }
 
+        // Geeft de openingstijden voor een dag als tekst ("09:00 - 18:00" of
+        // "Gesloten"), of null als er voor die dag niets is ingesteld.
+        public static string DisplayFor(DayOfWeek day)
+        {
+            DataRow row = findRow(day);
+            if (row == null)
+            {
+                return null;
+            }
+
+            if (table.Columns.Contains("Is_Closed") && Convert.ToBoolean(row["Is_Closed"]))
+            {
+                return "Gesloten";
+            }
+
+            TimeSpan open = toTimeSpan(row["Time_Open"]);
+            TimeSpan closed = toTimeSpan(row["Time_Closed"]);
+            return open.ToString(@"hh\:mm") + " - " + closed.ToString(@"hh\:mm");
+        }
+
         private static DataRow findRow(DayOfWeek day)
         {
             int d = (int)day;

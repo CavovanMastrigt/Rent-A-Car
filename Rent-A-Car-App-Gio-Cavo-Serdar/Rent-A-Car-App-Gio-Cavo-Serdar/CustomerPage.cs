@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -40,6 +41,9 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             showOverview();
         }
 
+        private const int carPageSize = 8;
+        private int carPageOffset = 0;
+
         private void showOverview()
         {
             clearPage();
@@ -76,6 +80,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             }
 
             pagePanel.Controls.Add(carsPanel);
+            pagePanel.Controls.Add(buildPager(cars.Count));
 
             Panel banner = createVerificationBanner();
             if (banner != null)
@@ -169,12 +174,13 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                         Model,
                         Build_Date,
                         Daily_Price,
-                        Car_Status
+                        Car_Status,
+                        Photo
                     FROM car
                     WHERE ID >= 1
                       AND LOWER(Car_Status) = 'active'
                     ORDER BY ID
-                    LIMIT 8");
+                    LIMIT " + carPageSize + " OFFSET " + carPageOffset);
 
                 foreach (DataRow row in table.Rows)
                 {
@@ -186,7 +192,8 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                         Model = Convert.ToString(row["Model"]),
                         BuildDate = formatDate(row["Build_Date"]),
                         DailyPrice = Convert.ToDecimal(row["Daily_Price"]),
-                        Status = Convert.ToString(row["Car_Status"])
+                        Status = Convert.ToString(row["Car_Status"]),
+                        Photo = row["Photo"] == DBNull.Value ? null : row["Photo"] as byte[]
                     });
                 }
             }
@@ -200,6 +207,81 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             }
 
             return cars;
+        }
+
+        // Paginatiebalk onder het auto-overzicht: bladeren per 8 auto's.
+        private Panel buildPager(int shownCount)
+        {
+            int total = countActiveCars();
+
+            Panel pager = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 72,
+                BackColor = Color.Transparent
+            };
+
+            int from = (total == 0 || shownCount == 0) ? 0 : carPageOffset + 1;
+            int to = carPageOffset + shownCount;
+            string text = total == 0
+                ? "Geen auto's beschikbaar"
+                : "Auto's " + from + " - " + to + " van " + total;
+
+            Label info = createLabel(
+                text,
+                new Point(40, 26),
+                new Font("Segoe UI", 10F),
+                mutedColor);
+
+            FlowLayoutPanel buttons = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right,
+                FlowDirection = FlowDirection.RightToLeft,
+                Width = 320,
+                Padding = new Padding(0, 16, 24, 0),
+                WrapContents = false,
+                BackColor = Color.Transparent
+            };
+
+            Button next = createButton(
+                "Volgende >", new Size(140, 40), new Point(0, 0), blueColor, Color.White);
+            next.Margin = new Padding(0);
+            next.Enabled = carPageOffset + carPageSize < total;
+            next.Click += (sender, e) =>
+            {
+                carPageOffset += carPageSize;
+                showOverview();
+            };
+
+            Button prev = createButton(
+                "< Vorige", new Size(140, 40), new Point(0, 0), Color.White, darkColor);
+            prev.Margin = new Padding(12, 0, 0, 0);
+            prev.Enabled = carPageOffset > 0;
+            prev.Click += (sender, e) =>
+            {
+                carPageOffset = Math.Max(0, carPageOffset - carPageSize);
+                showOverview();
+            };
+
+            buttons.Controls.Add(next);
+            buttons.Controls.Add(prev);
+
+            pager.Controls.Add(info);
+            pager.Controls.Add(buttons);
+            return pager;
+        }
+
+        private int countActiveCars()
+        {
+            try
+            {
+                return Convert.ToInt32(DBHelper.getScalar(
+                    "SELECT COUNT(*) FROM car WHERE ID >= 1 AND LOWER(Car_Status) = 'active'"));
+            }
+            catch (Exception)
+            {
+                return 0;
+            }
         }
 
         private Panel createCarCard(CarInfo car)
@@ -272,6 +354,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 Color.FromArgb(22, 163, 74));
 
             imagePanel.Controls.Add(imageLabel);
+            showCarPhoto(imagePanel, car.Photo);
             card.Controls.Add(statusLabel);
             card.Controls.Add(priceLabel);
             card.Controls.Add(informationLabel);
@@ -282,6 +365,42 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             addClickHandler(card, car);
 
             return card;
+        }
+
+        // Toont de foto van de auto in het zwarte afbeeldingsvak. Zonder foto
+        // blijft de "AFBEELDING"-tekst staan.
+        private void showCarPhoto(Panel imagePanel, byte[] photo)
+        {
+            if (photo == null || photo.Length == 0)
+            {
+                return;
+            }
+
+            try
+            {
+                Image image;
+                using (MemoryStream stream = new MemoryStream(photo))
+                using (Image loaded = Image.FromStream(stream))
+                {
+                    image = new Bitmap(loaded);
+                }
+
+                PictureBox pictureBox = new PictureBox
+                {
+                    Dock = DockStyle.Fill,
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    BackColor = Color.Black,
+                    Image = image,
+                    Cursor = imagePanel.Cursor
+                };
+
+                imagePanel.Controls.Clear();
+                imagePanel.Controls.Add(pictureBox);
+            }
+            catch (Exception)
+            {
+                // Bij een onleesbare foto blijft het standaardvak staan.
+            }
         }
 
         private void addClickHandler(Control control, CarInfo car)
@@ -328,6 +447,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             };
 
             imagePanel.Controls.Add(imageLabel);
+            showCarPhoto(imagePanel, car.Photo);
 
             Label titleLabel = createLabel(
                 car.Brand + " " + car.Model,
@@ -1215,6 +1335,8 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             public decimal DailyPrice { get; set; }
 
             public string Status { get; set; }
+
+            public byte[] Photo { get; set; }
         }
 
         private sealed class ExtraOption
