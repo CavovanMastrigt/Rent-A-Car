@@ -251,7 +251,6 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 Width = 245,
                 Height = 68,
                 Text =
-                    "ID: " + car.Id + Environment.NewLine +
                     "Kenteken: " + car.LicensePlate + Environment.NewLine +
                     "Bouwdatum: " + car.BuildDate,
                 Font = new Font("Segoe UI", 9F),
@@ -342,13 +341,11 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 Width = 500,
                 Height = 220,
                 Text =
-                    "ID: " + car.Id + Environment.NewLine +
                     "Kenteken: " + car.LicensePlate + Environment.NewLine +
                     "Merk: " + car.Brand + Environment.NewLine +
                     "Model: " + car.Model + Environment.NewLine +
                     "Bouwdatum: " + car.BuildDate + Environment.NewLine +
-                    "Huurprijs: " + formatPrice(car.DailyPrice) + " per dag" + Environment.NewLine +
-                    "Status: " + car.Status,
+                    "Huurprijs: " + formatPrice(car.DailyPrice) + " per dag",
                 Font = new Font("Segoe UI", 12F),
                 ForeColor = Color.FromArgb(75, 85, 99),
                 Location = new Point(510, 160)
