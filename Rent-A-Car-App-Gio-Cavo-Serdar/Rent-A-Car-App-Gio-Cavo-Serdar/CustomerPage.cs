@@ -610,8 +610,16 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
 
                 DBHelper.RunSql(insertSql);
 
+                // LAST_INSERT_ID() geldt per verbinding, en DBHelper opent voor elke
+                // query een nieuwe verbinding. Daardoor gaf "SELECT LAST_INSERT_ID()"
+                // hier 0 terug, waarna de insert in rental_option met Rental_ID = 0
+                // op een foreign key-fout liep. We halen daarom het ID op van de
+                // zojuist aangemaakte reservering.
                 int rentalId = Convert.ToInt32(DBHelper.getScalar(
-                    "SELECT LAST_INSERT_ID()"));
+                    "SELECT MAX(ID) FROM rental WHERE UserID = " + DBHelper.loggedinuserid +
+                    " AND CarID = " + selectedCar.Id +
+                    " AND Date_Started = " +
+                    AuthHelper.sql(start.ToString("yyyy-MM-dd HH:mm:ss"))));
 
                 foreach (ExtraOption option in optionsList.CheckedItems)
                 {
