@@ -63,7 +63,8 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
-            using (var pen = new Pen(BorderColor))
+            // Subtle dark seam so the (dark) top bar blends with the sidebar below it.
+            using (var pen = new Pen(Color.FromArgb(31, 41, 55)))
             {
                 e.Graphics.DrawLine(pen, 0, Height - 1, Width, Height - 1);
             }
@@ -96,21 +97,47 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
 
             btnProfile.Text = name + " " + lastName + "  ▾";
             lblInitials.Text = (name.Substring(0, 1) + lastName.Substring(0, 1)).ToUpper();
+            showAvatar();
             string roleName = "";
 
             if (AuthHelper.loggedinroleid == AuthHelper.RoleAdmin)
             {
-                roleName = " (Admin)";
+                roleName = " (Beheerder)";
             }
             else if (AuthHelper.loggedinroleid == AuthHelper.RoleEmployee)
             {
-                roleName = " (Employee)";
+                roleName = " (Medewerker)";
             }
 
             lblMenuName.Text = name + " " + lastName + roleName;
             lblMenuEmail.Text = user.Rows[0]["Email"].ToString();
 
             positionProfileButton();
+        }
+
+        // Shows the user's profile photo in the round avatar, or their initials.
+        private void showAvatar()
+        {
+            try
+            {
+                if (lblInitials.Image != null) { lblInitials.Image.Dispose(); lblInitials.Image = null; }
+                object photo = DBHelper.getScalar("SELECT Profile_Photo FROM user WHERE ID = " + DBHelper.loggedinuserid);
+                if (photo == null || photo == System.DBNull.Value) return;
+
+                using (var ms = new System.IO.MemoryStream((byte[])photo))
+                using (var img = Image.FromStream(ms))
+                {
+                    var bmp = new Bitmap(lblInitials.Width, lblInitials.Height);
+                    using (var g = Graphics.FromImage(bmp))
+                    {
+                        g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                        g.DrawImage(img, 0, 0, lblInitials.Width, lblInitials.Height);
+                    }
+                    lblInitials.Image = bmp;
+                    lblInitials.Text = "";
+                }
+            }
+            catch { }
         }
 
         private void positionProfileButton()
@@ -154,10 +181,10 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 BackColor = BorderColor
             };
 
-            Button btnSettings = createMenuButton("Profile settings", 86);
+            Button btnSettings = createMenuButton("Profielinstellingen", 86);
             btnSettings.Click += btnSettings_Click;
 
-            Button btnLogout = createMenuButton("Log out", 126);
+            Button btnLogout = createMenuButton("Uitloggen", 126);
             btnLogout.ForeColor = Color.FromArgb(220, 38, 38);
             btnLogout.Click += btnLogout_Click;
 

@@ -11,13 +11,13 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
     // Een cel toont wie de auto die dag heeft, of dat de auto in onderhoud of buiten gebruik is.
     public class PlanningControl : UserControl
     {
-        private static readonly Color AccentColor = Color.FromArgb(79, 70, 229);
+        private static readonly Color AccentColor = Color.FromArgb(37, 99, 235);
         private static readonly Color HeaderColor = Color.FromArgb(243, 244, 246);
         private static readonly Color TextColor = Color.FromArgb(31, 41, 55);
         private static readonly Color MutedColor = Color.FromArgb(107, 114, 128);
         private static readonly Color BorderColor = Color.FromArgb(229, 231, 235);
 
-        private static readonly Color ReservedColor = Color.FromArgb(224, 231, 255);
+        private static readonly Color ReservedColor = Color.FromArgb(219, 234, 254);
         private static readonly Color OngoingColor = Color.FromArgb(209, 250, 229);
         private static readonly Color CompletedColor = Color.FromArgb(229, 231, 235);
         private static readonly Color MaintenanceColor = Color.FromArgb(254, 243, 199);
@@ -45,7 +45,8 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
 
         public PlanningControl()
         {
-            BackColor = Color.White;
+            BackColor = Color.FromArgb(243, 244, 246);
+            Dock = DockStyle.Fill;
             Font = new Font("Segoe UI", 9.75F);
             weekStart = mondayOf(DateTime.Today);
 
@@ -109,6 +110,8 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             Button btnThisWeek = makeButton("Deze week", 356, 100);
             btnThisWeek.BackColor = AccentColor;
             btnThisWeek.ForeColor = Color.White;
+            btnThisWeek.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnThisWeek.FlatAppearance.BorderSize = 0;
             Button btnRefresh = makeButton("Vernieuwen", 464, 100);
 
             var legend = new FlowLayoutPanel
@@ -131,10 +134,26 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             top.Controls.Add(btnThisWeek);
             top.Controls.Add(btnRefresh);
             top.Controls.Add(legend);
+            top.Dock = DockStyle.Fill;
 
-            Controls.Add(grid);
-            Controls.Add(lblDetails);
-            Controls.Add(top);
+            var card = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(1) };
+            card.Paint += (s, e) => { using (var pen = new Pen(BorderColor)) e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1); };
+            card.Controls.Add(lblDetails);
+            card.Controls.Add(grid);
+
+            var header = new Label { Text = "Planning", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 18F, FontStyle.Bold), ForeColor = TextColor };
+
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46f));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 56f));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            layout.Controls.Add(header, 0, 0);
+            layout.Controls.Add(top, 0, 1);
+            layout.Controls.Add(card, 0, 2);
+
+            var root = new Panel { Dock = DockStyle.Fill, Padding = new Padding(24) };
+            root.Controls.Add(layout);
+            Controls.Add(root);
 
             btnPrev.Click += (s, e) => changeWeek(-7);
             btnNext.Click += (s, e) => changeWeek(7);
@@ -196,10 +215,12 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 Size = new Size(width, 32),
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
-                BackColor = HeaderColor,
-                ForeColor = TextColor
+                BackColor = Color.White,
+                ForeColor = TextColor,
+                Font = new Font("Segoe UI", 9.5F)
             };
-            button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
+            button.FlatAppearance.BorderSize = 1;
             return button;
         }
 

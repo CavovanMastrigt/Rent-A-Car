@@ -16,7 +16,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
     //   Annuleren: kan tot 24 uur voor het ophalen, met een bevestigingsvraag.
     public class ChangeCancelControl : UserControl
     {
-        private static readonly Color AccentColor = Color.FromArgb(79, 70, 229);
+        private static readonly Color AccentColor = Color.FromArgb(37, 99, 235);
         private static readonly Color HeaderColor = Color.FromArgb(243, 244, 246);
         private static readonly Color TextColor = Color.FromArgb(31, 41, 55);
         private static readonly Color MutedColor = Color.FromArgb(107, 114, 128);
@@ -93,11 +93,12 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
 
         public ChangeCancelControl()
         {
-            BackColor = Color.White;
+            BackColor = Color.FromArgb(243, 244, 246);
+            Dock = DockStyle.Fill;
             Font = new Font("Segoe UI", 9.75F);
 
             // ---------- Rechts: het formulier om de gekozen reservering aan te passen ----------
-            var right = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
+            var right = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.White, Margin = new Padding(8, 0, 0, 0) };
 
             lblTitle = new Label
             {
@@ -107,11 +108,11 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 ForeColor = TextColor,
                 Text = "Kies links een reservering"
             };
-            lblCustomer = new Label { Location = new Point(24, 46), Size = new Size(400, 22), ForeColor = MutedColor };
+            lblCustomer = new Label { Location = new Point(24, 46), Size = new Size(310, 22), ForeColor = MutedColor };
             right.Controls.Add(lblTitle);
             right.Controls.Add(lblCustomer);
 
-            editPanel = new Panel { Location = new Point(0, 76), Size = new Size(960, 640), Enabled = false };
+            editPanel = new Panel { Location = new Point(0, 76), Size = new Size(668, 522), Enabled = false };
             right.Controls.Add(editPanel);
 
             editPanel.Controls.Add(makeCaption("Ophalen", 24, 0));
@@ -120,17 +121,17 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             editPanel.Controls.Add(makeCaption("Terugbrengen", 24, 58));
             dtpEnd = makePicker(24, 80);
             editPanel.Controls.Add(dtpEnd);
-            lblPeriodInfo = makeLabel(24, 112, 400, 36, MutedColor);
+            lblPeriodInfo = makeLabel(24, 112, 310, 36, MutedColor);
             editPanel.Controls.Add(lblPeriodInfo);
 
             editPanel.Controls.Add(makeCaption("Auto", 24, 156));
             cmbCar = new ComboBox
             {
                 Location = new Point(24, 178),
-                Size = new Size(400, 27),
+                Size = new Size(310, 27),
                 DropDownStyle = ComboBoxStyle.DropDownList
             };
-            lblCarInfo = makeLabel(24, 208, 400, 22, MutedColor);
+            lblCarInfo = makeLabel(24, 208, 310, 22, MutedColor);
             editPanel.Controls.Add(cmbCar);
             editPanel.Controls.Add(lblCarInfo);
 
@@ -138,7 +139,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             clbExtras = new CheckedListBox
             {
                 Location = new Point(24, 264),
-                Size = new Size(400, 84),
+                Size = new Size(310, 84),
                 CheckOnClick = true,
                 BorderStyle = BorderStyle.FixedSingle
             };
@@ -148,7 +149,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             txtNotes = new TextBox
             {
                 Location = new Point(24, 382),
-                Size = new Size(400, 56),
+                Size = new Size(310, 56),
                 Multiline = true,
                 MaxLength = 255
             };
@@ -157,30 +158,30 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             // Samenvatting en knoppen.
             var card = new Panel
             {
-                Location = new Point(470, 0),
-                Size = new Size(420, 520),
+                Location = new Point(336, 0),
+                Size = new Size(330, 520),
                 BackColor = Color.FromArgb(249, 250, 251)
             };
             card.Controls.Add(makeHeading("Samenvatting", 20, 16));
-            lblSummary = new Label { Location = new Point(20, 52), Size = new Size(380, 190), ForeColor = TextColor };
+            lblSummary = new Label { Location = new Point(20, 52), Size = new Size(300, 190), ForeColor = TextColor };
             lblTotal = new Label
             {
                 Location = new Point(20, 248),
-                Size = new Size(380, 36),
+                Size = new Size(300, 36),
                 Font = new Font("Segoe UI", 15F, FontStyle.Bold),
                 ForeColor = AccentColor
             };
-            lblMessage = new Label { Location = new Point(20, 292), Size = new Size(380, 50), ForeColor = ErrorColor };
-            btnSave = makeButton("Wijzigingen opslaan", 20, 350, 380);
+            lblMessage = new Label { Location = new Point(20, 292), Size = new Size(300, 50), ForeColor = ErrorColor };
+            btnSave = makeButton("Wijzigingen opslaan", 20, 350, 300);
             btnSave.Height = 44;
             btnSave.BackColor = AccentColor;
             btnSave.ForeColor = Color.White;
             btnSave.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
-            btnCancelRental = makeButton("Reservering annuleren", 20, 406, 380);
+            btnCancelRental = makeButton("Reservering annuleren", 20, 406, 300);
             btnCancelRental.Height = 40;
             btnCancelRental.BackColor = DangerBackColor;
             btnCancelRental.ForeColor = ErrorColor;
-            lblCancelInfo = new Label { Location = new Point(20, 452), Size = new Size(380, 44), ForeColor = MutedColor };
+            lblCancelInfo = new Label { Location = new Point(20, 452), Size = new Size(300, 44), ForeColor = MutedColor };
             card.Controls.Add(lblSummary);
             card.Controls.Add(lblTotal);
             card.Controls.Add(lblMessage);
@@ -190,7 +191,8 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             editPanel.Controls.Add(card);
 
             // ---------- Links: zoeken en de lijst met reserveringen ----------
-            var left = new Panel { Dock = DockStyle.Left, Width = 620 };
+            var left = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(1) };
+            left.Paint += (s, e) => { using (var pen = new Pen(Color.FromArgb(229, 231, 235))) e.Graphics.DrawRectangle(pen, 0, 0, left.Width - 1, left.Height - 1); };
 
             grid = new DataGridView
             {
@@ -208,20 +210,23 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 EnableHeadersVisualStyles = false,
                 RowTemplate = { Height = 32 }
             };
-            grid.ColumnHeadersDefaultCellStyle.BackColor = HeaderColor;
-            grid.ColumnHeadersDefaultCellStyle.ForeColor = TextColor;
-            grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = HeaderColor;
-            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = TextColor;
-            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+            grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(75, 85, 99);
+            grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(249, 250, 251);
+            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(75, 85, 99);
+            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             grid.ColumnHeadersHeight = 36;
             grid.DefaultCellStyle.ForeColor = TextColor;
-            grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(224, 231, 255);
+            grid.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+            grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
             grid.DefaultCellStyle.SelectionForeColor = TextColor;
+            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(250, 250, 251);
 
             var searchPanel = new Panel { Dock = DockStyle.Top, Height = 56 };
-            txtSearch = new TextBox { Location = new Point(16, 14), Size = new Size(380, 27) };
-            Button btnSearch = makeButton("Zoeken", 404, 12, 90);
-            Button btnRefresh = makeButton("Vernieuwen", 502, 12, 100);
+            txtSearch = new TextBox { Location = new Point(16, 14), Size = new Size(330, 27) };
+            Button btnSearch = makeButton("Zoeken", 352, 12, 90);
+            Button btnRefresh = makeButton("Vernieuwen", 448, 12, 100);
             searchPanel.Controls.Add(txtSearch);
             searchPanel.Controls.Add(btnSearch);
             searchPanel.Controls.Add(btnRefresh);
@@ -229,8 +234,24 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             left.Controls.Add(grid);
             left.Controls.Add(searchPanel);
 
-            Controls.Add(right);
-            Controls.Add(left);
+            var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+            content.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 560f));
+            content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            content.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            content.Controls.Add(left, 0, 0);
+            content.Controls.Add(right, 1, 0);
+
+            var header = new Label { Text = "Wijzigen / annuleren", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 18F, FontStyle.Bold), ForeColor = TextColor };
+
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46f));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            layout.Controls.Add(header, 0, 0);
+            layout.Controls.Add(content, 0, 1);
+
+            var root = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 10, 16, 12) };
+            root.Controls.Add(layout);
+            Controls.Add(root);
 
             // ---------- Gebeurtenissen ----------
             btnSearch.Click += (s, e) => loadList();
@@ -357,10 +378,12 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 Size = new Size(width, 30),
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
-                BackColor = HeaderColor,
-                ForeColor = TextColor
+                BackColor = Color.White,
+                ForeColor = TextColor,
+                Font = new Font("Segoe UI", 9.5F)
             };
-            button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
+            button.FlatAppearance.BorderSize = 1;
             return button;
         }
 
@@ -371,7 +394,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 Format = DateTimePickerFormat.Custom,
                 CustomFormat = "dddd d MMMM yyyy  HH:mm",
                 Location = new Point(x, y),
-                Size = new Size(400, 27)
+                Size = new Size(310, 27)
             };
         }
 

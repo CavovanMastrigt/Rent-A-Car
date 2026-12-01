@@ -14,7 +14,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
     // Extra's worden nooit echt verwijderd, anders verdwijnt de historie van oude reserveringen.
     public class ExtrasPricesControl : UserControl
     {
-        private static readonly Color AccentColor = Color.FromArgb(79, 70, 229);
+        private static readonly Color AccentColor = Color.FromArgb(37, 99, 235);
         private static readonly Color HeaderColor = Color.FromArgb(243, 244, 246);
         private static readonly Color TextColor = Color.FromArgb(31, 41, 55);
         private static readonly Color MutedColor = Color.FromArgb(107, 114, 128);
@@ -49,22 +49,33 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
 
         public ExtrasPricesControl()
         {
-            BackColor = Color.White;
+            BackColor = Color.FromArgb(243, 244, 246);
+            Dock = DockStyle.Fill;
             Font = new Font("Segoe UI", 9.75F);
 
-            var layout = new TableLayoutPanel
+            var cols = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 2,
                 RowCount = 1
             };
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            cols.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            cols.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            cols.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            cols.Controls.Add(createExtrasSection(), 0, 0);
+            cols.Controls.Add(createCarsSection(), 1, 0);
 
-            layout.Controls.Add(createExtrasSection(), 0, 0);
-            layout.Controls.Add(createCarsSection(), 1, 0);
-            Controls.Add(layout);
+            var header = new Label { Text = "Extra's en prijzen", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 18F, FontStyle.Bold), ForeColor = TextColor };
+
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46f));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            layout.Controls.Add(header, 0, 0);
+            layout.Controls.Add(cols, 0, 1);
+
+            var root = new Panel { Dock = DockStyle.Fill, Padding = new Padding(24) };
+            root.Controls.Add(layout);
+            Controls.Add(root);
 
             // Beide lijsten kunnen op andere tabbladen veranderen, dus laad opnieuw zodra dit tabblad weer getoond wordt.
             VisibleChanged += (s, e) =>
@@ -101,10 +112,12 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 Size = new Size(width, 32),
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
-                BackColor = HeaderColor,
-                ForeColor = TextColor
+                BackColor = Color.White,
+                ForeColor = TextColor,
+                Font = new Font("Segoe UI", 9.5F)
             };
-            button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
+            button.FlatAppearance.BorderSize = 1;
             return button;
         }
 
@@ -146,15 +159,18 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 EnableHeadersVisualStyles = false,
                 RowTemplate = { Height = 32 }
             };
-            grid.ColumnHeadersDefaultCellStyle.BackColor = HeaderColor;
-            grid.ColumnHeadersDefaultCellStyle.ForeColor = TextColor;
-            grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = HeaderColor;
-            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = TextColor;
-            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+            grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(75, 85, 99);
+            grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(249, 250, 251);
+            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(75, 85, 99);
+            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             grid.ColumnHeadersHeight = 36;
             grid.DefaultCellStyle.ForeColor = TextColor;
-            grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(224, 231, 255);
+            grid.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+            grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
             grid.DefaultCellStyle.SelectionForeColor = TextColor;
+            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(250, 250, 251);
             return grid;
         }
 
@@ -173,7 +189,8 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
 
         private Panel createExtrasSection()
         {
-            var panel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 8, 16, 16) };
+            var panel = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(16, 12, 16, 16), Margin = new Padding(4, 0, 4, 0) };
+            panel.Paint += (s, e) => { using (var pen = new Pen(Color.FromArgb(229, 231, 235))) e.Graphics.DrawRectangle(pen, 0, 0, panel.Width - 1, panel.Height - 1); };
 
             grdExtras = makeGrid();
             grdExtras.SelectionChanged += (s, e) =>
@@ -217,6 +234,8 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             btnExtraSave = makeButton("Opslaan", 100, 194, 110);
             btnExtraSave.BackColor = AccentColor;
             btnExtraSave.ForeColor = Color.White;
+            btnExtraSave.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnExtraSave.FlatAppearance.BorderSize = 0;
             btnExtraToggle = makeButton("Uit gebruik nemen", 220, 194, 170);
             lblExtraInfo = new Label
             {
@@ -242,7 +261,8 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
 
         private Panel createCarsSection()
         {
-            var panel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 8, 16, 16) };
+            var panel = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(16, 12, 16, 16), Margin = new Padding(4, 0, 4, 0) };
+            panel.Paint += (s, e) => { using (var pen = new Pen(Color.FromArgb(229, 231, 235))) e.Graphics.DrawRectangle(pen, 0, 0, panel.Width - 1, panel.Height - 1); };
 
             grdCars = makeGrid();
             grdCars.SelectionChanged += (s, e) =>
@@ -276,6 +296,8 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             btnCarSave = makeButton("Dagprijs opslaan", 160, 70, 160);
             btnCarSave.BackColor = AccentColor;
             btnCarSave.ForeColor = Color.White;
+            btnCarSave.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnCarSave.FlatAppearance.BorderSize = 0;
             btnCarSave.Enabled = false;
             bottom.Controls.Add(btnCarSave);
             lblCarInfo = new Label

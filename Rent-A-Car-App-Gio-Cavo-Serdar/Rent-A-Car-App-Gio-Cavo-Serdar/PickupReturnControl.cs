@@ -13,7 +13,7 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
     // Beide kunnen alleen binnen de openingstijden.
     public class PickupReturnControl : UserControl
     {
-        private static readonly Color AccentColor = Color.FromArgb(79, 70, 229);
+        private static readonly Color AccentColor = Color.FromArgb(37, 99, 235);
         private static readonly Color HeaderColor = Color.FromArgb(243, 244, 246);
         private static readonly Color TextColor = Color.FromArgb(31, 41, 55);
         private static readonly Color MutedColor = Color.FromArgb(107, 114, 128);
@@ -33,39 +33,50 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
 
         public PickupReturnControl()
         {
-            BackColor = Color.White;
+            BackColor = Color.FromArgb(243, 244, 246);
+            Dock = DockStyle.Fill;
             Font = new Font("Segoe UI", 9.75F);
 
-            var layout = new TableLayoutPanel
+            var cols = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 2,
                 RowCount = 1
             };
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-
-            layout.Controls.Add(createSection("Op te halen", "Registreer ophalen",
+            cols.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            cols.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            cols.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            cols.Controls.Add(createSection("Op te halen", "Registreer ophalen",
                 out grdPickups, out btnPickup, out lblPickupInfo), 0, 0);
-            layout.Controls.Add(createSection("Verhuurd, terug te brengen", "Registreer terugbrengen",
+            cols.Controls.Add(createSection("Verhuurd, terug te brengen", "Registreer terugbrengen",
                 out grdReturns, out btnReturn, out lblReturnInfo), 1, 0);
 
             // Bovenbalk met de knop om te vernieuwen.
-            var top = new Panel { Dock = DockStyle.Top, Height = 56, BackColor = Color.White };
-            Button btnRefresh = makeButton("Vernieuwen", 16, 12, 110);
+            var top = new Panel { Dock = DockStyle.Fill };
+            Button btnRefresh = makeButton("Vernieuwen", 0, 12, 110);
             var lblHint = new Label
             {
                 AutoSize = true,
-                Location = new Point(140, 19),
+                Location = new Point(124, 19),
                 ForeColor = MutedColor,
                 Text = "Alleen reserveringen van vandaag of eerder staan links. Rode rijen zijn te laat."
             };
             top.Controls.Add(btnRefresh);
             top.Controls.Add(lblHint);
 
-            Controls.Add(layout);
-            Controls.Add(top);
+            var header = new Label { Text = "Ophalen / terugbrengen", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 18F, FontStyle.Bold), ForeColor = TextColor };
+
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 46f));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 52f));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            layout.Controls.Add(header, 0, 0);
+            layout.Controls.Add(top, 0, 1);
+            layout.Controls.Add(cols, 0, 2);
+
+            var root = new Panel { Dock = DockStyle.Fill, Padding = new Padding(24) };
+            root.Controls.Add(layout);
+            Controls.Add(root);
 
             btnRefresh.Click += (s, e) => loadData();
             btnPickup.Click += (s, e) => registerPickup();
@@ -106,10 +117,12 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 Size = new Size(width, 32),
                 FlatStyle = FlatStyle.Flat,
                 Cursor = Cursors.Hand,
-                BackColor = HeaderColor,
-                ForeColor = TextColor
+                BackColor = Color.White,
+                ForeColor = TextColor,
+                Font = new Font("Segoe UI", 9.5F)
             };
-            button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.BorderColor = Color.FromArgb(209, 213, 219);
+            button.FlatAppearance.BorderSize = 1;
             return button;
         }
 
@@ -117,7 +130,8 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
         private Panel createSection(string title, string buttonText,
             out DataGridView grid, out Button button, out Label info)
         {
-            var panel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 0, 16, 16) };
+            var panel = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(16, 8, 16, 16), Margin = new Padding(4, 0, 4, 0) };
+            panel.Paint += (s, e) => { using (var pen = new Pen(Color.FromArgb(229, 231, 235))) e.Graphics.DrawRectangle(pen, 0, 0, panel.Width - 1, panel.Height - 1); };
 
             grid = new DataGridView
             {
@@ -135,20 +149,25 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 EnableHeadersVisualStyles = false,
                 RowTemplate = { Height = 32 }
             };
-            grid.ColumnHeadersDefaultCellStyle.BackColor = HeaderColor;
-            grid.ColumnHeadersDefaultCellStyle.ForeColor = TextColor;
-            grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = HeaderColor;
-            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = TextColor;
-            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.75F, FontStyle.Bold);
+            grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(249, 250, 251);
+            grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(75, 85, 99);
+            grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(249, 250, 251);
+            grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(75, 85, 99);
+            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             grid.ColumnHeadersHeight = 36;
             grid.DefaultCellStyle.ForeColor = TextColor;
-            grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(224, 231, 255);
+            grid.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+            grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
             grid.DefaultCellStyle.SelectionForeColor = TextColor;
+            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(250, 250, 251);
 
             var bottom = new Panel { Dock = DockStyle.Bottom, Height = 56 };
             button = makeButton(buttonText, 0, 12, 200);
             button.BackColor = AccentColor;
             button.ForeColor = Color.White;
+            button.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            button.FlatAppearance.BorderSize = 0;
             info = new Label
             {
                 Location = new Point(212, 8),
@@ -402,7 +421,10 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
 
             bool damage;
             string remark;
-            using (var dialog = new ReturnDialog(details, lateText))
+            int newOdo;
+            string newTire;
+            string condCode;
+            using (var dialog = new ReturnDialog(details, lateText, carId))
             {
                 if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
                 {
@@ -410,6 +432,9 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 }
                 damage = dialog.Damage;
                 remark = dialog.Remark;
+                newOdo = dialog.Odometer;
+                newTire = dialog.TirePressure;
+                condCode = damage ? "damaged" : dialog.ConditionCode;
             }
 
             string notesSql = remark.Length == 0
@@ -446,6 +471,22 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                                    ? "\nLet op: deze auto heeft nog " + futureCount + " toekomstige reservering(en). Regel een andere auto."
                                    : "");
                 }
+
+                // Record the car's state on return (km, tyre pressure, condition).
+                var carStats = new System.Collections.Generic.Dictionary<string, object>
+                {
+                    { "@cid", carId },
+                    { "@by", staffName() },
+                    { "@note", remark.Length == 0 ? "Teruggebracht" : remark },
+                    { "@odo", newOdo },
+                    { "@tp", newTire },
+                    { "@cond", condCode },
+                };
+                DBHelper.RunSql(
+                    "INSERT INTO car_maintenance (CarID, By_Name, Note, Odometer, Tire_Pressure, Car_Condition) " +
+                    "VALUES (@cid, @by, @note, @odo, @tp, @cond)", carStats);
+                DBHelper.RunSql("UPDATE car SET Odometer = @odo, Tire_Pressure = @tp, Car_Condition = @cond WHERE ID = @cid", carStats);
+                LogHelper.Write("Auto teruggebracht", Convert.ToString(row["Auto"]) + " - " + condCode);
             }
             catch (Exception ex)
             {
@@ -467,23 +508,46 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
             }
         }
 
-        // Klein venster waarin de medewerker bij het terugbrengen schade en een opmerking kan vastleggen.
+        private string staffName()
+        {
+            try
+            {
+                DataTable t = DBHelper.getdataTable("SELECT Name, LastName FROM user WHERE ID = " + DBHelper.loggedinuserid);
+                if (t.Rows.Count > 0) return (t.Rows[0]["Name"] + " " + t.Rows[0]["LastName"]).Trim();
+            }
+            catch { }
+            return "Medewerker";
+        }
+
+        // Venster voor het terugbrengen: schade, opmerking en de huidige staat van de
+        // auto (km-teller, bandenspanning en conditie) die verplicht geregistreerd worden.
         private class ReturnDialog : Form
         {
+            private static readonly string[] CondLabels = { "Goed", "Beschadigd", "Gerepareerd" };
+            private readonly System.Collections.Generic.Dictionary<string, string> labelToCond =
+                new System.Collections.Generic.Dictionary<string, string>
+                {
+                    { "Goed", "ok" }, { "Beschadigd", "damaged" }, { "Gerepareerd", "repaired" },
+                };
+            private readonly System.Collections.Generic.Dictionary<string, string> condToLabel =
+                new System.Collections.Generic.Dictionary<string, string>
+                {
+                    { "ok", "Goed" }, { "damaged", "Beschadigd" }, { "repaired", "Gerepareerd" },
+                };
+
             private readonly CheckBox chkDamage;
-            private readonly TextBox txtRemark;
+            private readonly TextBox txtRemark, txtTire;
+            private readonly NumericUpDown numOdo;
+            private readonly ComboBox cboCondition;
+            private int previousOdo;
 
-            public bool Damage
-            {
-                get { return chkDamage.Checked; }
-            }
+            public bool Damage { get { return chkDamage.Checked; } }
+            public string Remark { get { return txtRemark.Text.Trim(); } }
+            public int Odometer { get { return (int)numOdo.Value; } }
+            public string TirePressure { get { return txtTire.Text.Trim(); } }
+            public string ConditionCode { get { return labelToCond[cboCondition.SelectedItem.ToString()]; } }
 
-            public string Remark
-            {
-                get { return txtRemark.Text.Trim(); }
-            }
-
-            public ReturnDialog(string details, string lateText)
+            public ReturnDialog(string details, string lateText, int carId)
             {
                 Text = "Terugbrengen registreren";
                 FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -493,78 +557,82 @@ namespace Rent_A_Car_App_Gio_Cavo_Serdar
                 ShowInTaskbar = false;
                 Font = new Font("Segoe UI", 9.75F);
                 BackColor = Color.White;
-                ClientSize = new Size(460, 360);
+                ClientSize = new Size(460, 470);
 
-                var lblDetails = new Label
-                {
-                    Location = new Point(20, 16),
-                    Size = new Size(420, 88),
-                    ForeColor = TextColor,
-                    Text = details
-                };
-                var lblLate = new Label
-                {
-                    Location = new Point(20, 108),
-                    Size = new Size(420, 24),
-                    ForeColor = ErrorColor,
-                    Text = lateText
-                };
-                chkDamage = new CheckBox
-                {
-                    Location = new Point(20, 142),
-                    Size = new Size(420, 24),
-                    Text = "Er is schade aan de auto (auto buiten gebruik zetten)"
-                };
-                var lblRemark = new Label
-                {
-                    Location = new Point(20, 180),
-                    AutoSize = true,
-                    ForeColor = MutedColor,
-                    Text = "Opmerking (optioneel)"
-                };
-                txtRemark = new TextBox
-                {
-                    Location = new Point(20, 204),
-                    Size = new Size(420, 84),
-                    Multiline = true,
-                    MaxLength = 200
-                };
+                var lblDetails = new Label { Location = new Point(20, 16), Size = new Size(420, 88), ForeColor = TextColor, Text = details };
+                var lblLate = new Label { Location = new Point(20, 104), Size = new Size(420, 24), ForeColor = ErrorColor, Text = lateText };
 
-                var btnOk = new Button
-                {
-                    Text = "Registreer terugbrengen",
-                    DialogResult = DialogResult.OK,
-                    Location = new Point(170, 308),
-                    Size = new Size(180, 36),
-                    FlatStyle = FlatStyle.Flat,
-                    BackColor = AccentColor,
-                    ForeColor = Color.White,
-                    Cursor = Cursors.Hand
-                };
+                var lblOdo = new Label { Location = new Point(20, 136), AutoSize = true, ForeColor = MutedColor, Text = "Km-teller" };
+                numOdo = new NumericUpDown { Location = new Point(20, 156), Width = 150, Minimum = 0, Maximum = 5000000, Increment = 100, ThousandsSeparator = true };
+                var lblTire = new Label { Location = new Point(190, 136), AutoSize = true, ForeColor = MutedColor, Text = "Bandenspanning" };
+                txtTire = new TextBox { Location = new Point(190, 156), Width = 250 };
+
+                var lblCond = new Label { Location = new Point(20, 194), AutoSize = true, ForeColor = MutedColor, Text = "Conditie" };
+                cboCondition = new ComboBox { Location = new Point(20, 214), Width = 200, DropDownStyle = ComboBoxStyle.DropDownList };
+                cboCondition.Items.AddRange(CondLabels);
+                cboCondition.SelectedIndex = 0;
+
+                chkDamage = new CheckBox { Location = new Point(20, 252), Size = new Size(420, 24), Text = "Er is schade aan de auto (auto buiten gebruik zetten)" };
+                chkDamage.CheckedChanged += (s, e) => { if (chkDamage.Checked) cboCondition.SelectedItem = "Beschadigd"; };
+
+                var lblRemark = new Label { Location = new Point(20, 288), AutoSize = true, ForeColor = MutedColor, Text = "Opmerking (optioneel)" };
+                txtRemark = new TextBox { Location = new Point(20, 308), Size = new Size(420, 64), Multiline = true, MaxLength = 200 };
+
+                var btnOk = new Button { Text = "Registreer terugbrengen", Location = new Point(170, 418), Size = new Size(180, 36), FlatStyle = FlatStyle.Flat, BackColor = AccentColor, ForeColor = Color.White, Cursor = Cursors.Hand };
                 btnOk.FlatAppearance.BorderSize = 0;
-                var btnCancel = new Button
-                {
-                    Text = "Annuleren",
-                    DialogResult = DialogResult.Cancel,
-                    Location = new Point(360, 308),
-                    Size = new Size(80, 36),
-                    FlatStyle = FlatStyle.Flat,
-                    BackColor = HeaderColor,
-                    ForeColor = TextColor,
-                    Cursor = Cursors.Hand
-                };
+                btnOk.Click += (s, e) => confirm();
+                var btnCancel = new Button { Text = "Annuleren", DialogResult = DialogResult.Cancel, Location = new Point(360, 418), Size = new Size(80, 36), FlatStyle = FlatStyle.Flat, BackColor = HeaderColor, ForeColor = TextColor, Cursor = Cursors.Hand };
                 btnCancel.FlatAppearance.BorderSize = 0;
 
-                Controls.Add(lblDetails);
-                Controls.Add(lblLate);
-                Controls.Add(chkDamage);
-                Controls.Add(lblRemark);
-                Controls.Add(txtRemark);
-                Controls.Add(btnOk);
-                Controls.Add(btnCancel);
-
+                Controls.AddRange(new Control[] { lblDetails, lblLate, lblOdo, numOdo, lblTire, txtTire, lblCond, cboCondition, chkDamage, lblRemark, txtRemark, btnOk, btnCancel });
                 AcceptButton = btnOk;
                 CancelButton = btnCancel;
+
+                loadCurrent(carId);
+            }
+
+            private void loadCurrent(int carId)
+            {
+                try
+                {
+                    DataTable t = DBHelper.getdataTable("SELECT Odometer, Tire_Pressure, Car_Condition FROM car WHERE ID = " + carId);
+                    if (t.Rows.Count == 0) return;
+                    DataRow r = t.Rows[0];
+                    if (r["Odometer"] != DBNull.Value)
+                    {
+                        previousOdo = Convert.ToInt32(r["Odometer"]);
+                        numOdo.Value = Math.Min(Math.Max(previousOdo, numOdo.Minimum), numOdo.Maximum);
+                    }
+                    txtTire.Text = r["Tire_Pressure"] == DBNull.Value ? "" : r["Tire_Pressure"].ToString();
+                    string cond = r["Car_Condition"] == DBNull.Value ? "ok" : r["Car_Condition"].ToString();
+                    cboCondition.SelectedItem = condToLabel.ContainsKey(cond) ? condToLabel[cond] : "Goed";
+                }
+                catch { }
+            }
+
+            private void confirm()
+            {
+                if ((int)numOdo.Value <= 0)
+                {
+                    MessageBox.Show("Vul de km-teller in.", "Terugbrengen registreren", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    numOdo.Focus();
+                    return;
+                }
+                if ((int)numOdo.Value < previousOdo)
+                {
+                    MessageBox.Show("De km-stand kan niet lager zijn dan de vorige stand (" + previousOdo.ToString("N0") + " km).",
+                        "Terugbrengen registreren", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    numOdo.Focus();
+                    return;
+                }
+                if (txtTire.Text.Trim() == "")
+                {
+                    MessageBox.Show("Vul de bandenspanning in.", "Terugbrengen registreren", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtTire.Focus();
+                    return;
+                }
+                DialogResult = DialogResult.OK;
+                Close();
             }
         }
     }
